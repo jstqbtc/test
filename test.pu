@@ -1,0 +1,39 @@
+
+ChHi = 1
+ChMid = 2
+Shiho = 0
+# 0: Cross, 1: Straight
+
+@startuml test
+
+state 初期状態
+
+state 充電{
+    Normal_Odd: Shiho = 0
+    Normal_Even: Shiho = 1
+    Transitting: ChHi++, ChMid++, T=0
+}
+
+state 充電済
+state 給電{
+    Normal_Even_: 
+    Normal_Odd_: 
+    Transitting_: 
+}
+
+[*] --> 初期状態
+初期状態 --> Normal_Odd: Press "Start Charging"
+Normal_Odd -> Transitting: temp[ChHi]>180
+Normal_Even -> Transitting: temp[ChHi]>180
+Transitting -> Normal_Even: T>30s && ChHi%2 == 0
+Transitting -> Normal_Odd: T>30s && ChHi%2 == 1
+Normal_Odd --> 充電済: temp[ChHi]>180 && ChHi == 7
+
+充電済 --> Normal_Even_: Press "Start Supplying"
+Normal_Odd_ -> Transitting_: temp[ChHi]<110
+Normal_Even_ -> Transitting_: temp[ChHi]>110
+Transitting_ -> Normal_Even_: T>30s && ChHi%2 == 0
+Transitting_ -> Normal_Odd_: T>30s && ChHi%2 == 1
+Normal_Even_ --> 初期状態: temp[ChHi]<110 && ChHi == 2
+
+@enduml
